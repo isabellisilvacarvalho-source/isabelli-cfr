@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EduForge - Mentoria e Simulação de Cenários</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased">
+
+  <div id="app" class="min-h-screen flex flex-col">
+    
+    <header class="bg-indigo-700 text-white shadow-md sticky top-0 z-50">
+      <div class="max-w-7xl mx-auto px-4 py-3 flex justify-between items-center">
+        <div class="flex items-center space-x-2">
+          <div class="bg-amber-400 p-2 rounded-lg text-indigo-900 font-black text-xl">EF</div>
+          <span class="text-2xl font-bold tracking-tight">Edu<span class="text-amber-400">Forge</span></span>
+        </div>
+        
+        <nav class="flex space-x-1 sm:space-x-4">
+          <button @click="abaAtual = 'simulador'" :class="{'bg-indigo-800 text-amber-400': abaAtual === 'simulador'}" class="px-3 py-2 rounded-md font-medium text-sm transition">
+            Simulador
+          </button>
+          <button @click="abaAtual = 'mentoria'" :class="{'bg-indigo-800 text-amber-400': abaAtual === 'mentoria'}" class="px-3 py-2 rounded-md font-medium text-sm transition">
+            Mentoria
+          </button>
+          <button @click="abaAtual = 'metodologias'" :class="{'bg-indigo-800 text-amber-400': abaAtual === 'metodologias'}" class="px-3 py-2 rounded-md font-medium text-sm transition">
+            Metodologias
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6">
+
+      <section v-if="abaAtual === 'simulador'" class="space-y-6">
+        <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+          <div class="flex justify-between items-center mb-4">
+            <span class="text-xs font-bold uppercase tracking-wider bg-indigo-100 text-indigo-800 px-3 py-1 rounded-full">
+              Cenário Prático #{{ cenarioAtual + 1 }}
+            </span>
+            <span class="text-sm text-slate-500">Pontuação de Empatia: <strong class="text-indigo-600">{{ pontuacao }} pts</strong></span>
+          </div>
+
+          <h2 class="text-2xl font-bold mb-3 text-slate-900">{{ cenarios[cenarioAtual].titulo }}</h2>
+          <p class="text-slate-600 text-lg mb-6 leading-relaxed bg-slate-50 p-4 rounded-lg border-l-4 border-indigo-500">
+            "{{ cenarios[cenarioAtual].descricao }}"
+          </p>
+
+          <h3 class="font-semibold text-slate-700 mb-3">Qual é a sua decisão?</h3>
+          
+          <div class="space-y-3">
+            <button 
+              v-for="(opcao, index) in cenarios[cenarioAtual].opcoes" 
+              :key="index"
+              @click="selecionarOpcao(opcao)"
+              class="w-full text-left p-4 rounded-xl border border-slate-200 hover:border-indigo-500 hover:bg-indigo-50/50 transition flex justify-between items-center group">
+              <span class="font-medium text-slate-700 group-hover:text-indigo-900">{{ opcao.texto }}</span>
+              <span class="text-xs bg-slate-100 group-hover:bg-indigo-100 text-slate-600 group-hover:text-indigo-700 px-2 py-1 rounded">Escolher</span>
+            </button>
+          </div>
+        </div>
+
+        <div v-if="feedback" class="p-5 rounded-xl border" :class="feedback.sucesso ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-amber-50 border-amber-200 text-amber-900'">
+          <h4 class="font-bold text-lg mb-1">{{ feedback.sucesso ? 'Excelente Abordagem!' : 'Ponto de Atenção' }}</h4>
+          <p class="mb-4">{{ feedback.mensagem }}</p>
+          <button @click="proximoCenario" class="bg-slate-900 text-white px-4 py-2 rounded-lg font-medium text-sm hover:bg-slate-800 transition">
+            {{ cenarioAtual < cenarios.length - 1 ? 'Próximo Cenário' : 'Reiniciar Simulação' }}
+          </button>
+        </div>
+      </section>
+
+      <section v-if="abaAtual === 'mentoria'" class="space-y-6">
+        <div>
+          <h2 class="text-2xl font-bold text-slate-900">Mentores Disponíveis</h2>
+          <p class="text-slate-500">Conecte-se com professores experientes para revisar planos de aula e pedir orientações.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div v-for="mentor in mentores" :key="mentor.id" class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center space-x-4 mb-4">
+                <div class="w-12 h-12 rounded-full bg-indigo-600 text-white flex items-center justify-center font-bold text-xl">
+                  {{ mentor.nome.charAt(0) }}
+                </div>
+                <div>
+                  <h3 class="font-bold text-lg text-slate-900">{{ mentor.nome }}</h3>
+                  <p class="text-sm text-indigo-600 font-medium">{{ mentor.especialidade }}</p>
+                  <p class="text-xs text-slate-400">{{ mentor.experiencia }} de experiência</p>
+                </div>
+              </div>
+              <p class="text-slate-600 text-sm mb-4">{{ mentor.bio }}</p>
+            </div>
+            <button @click="solicitarMentoria(mentor.nome)" class="w-full bg-indigo-50 text-indigo-700 hover:bg-indigo-100 font-semibold py-2 rounded-lg text-sm transition">
+              Solicitar Mentoria
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section v-if="abaAtual === 'metodologias'" class="space-y-6">
+        <div>
+          <h2 class="text-2xl font-bold text-slate-900">Metodologias Ativas</h2>
+          <p class="text-slate-500">Explore dinâmicas testadas por outros docentes para enriquecer suas aulas.</p>
+        </div>
+
+        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex flex-wrap gap-4">
+          <select v-model="filtroDisciplina" class="p-2 border rounded-md text-sm bg-slate-50">
+            <option value="">Todas as Disciplinas</option>
+            <option value="Geral">Geral</option>
+            <option value="História">História</option>
+            <option value="Exatas">Exatas</option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div v-for="metodo in metodologiasFiltradas" :key="metodo.id" class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+            <div class="flex justify-between items-start mb-2">
+              <h3 class="font-bold text-slate-800 text-lg">{{ metodo.titulo }}</h3>
+              <span class="text-xs bg-slate-100 text-slate-600 px-2 py-1 rounded font-medium">{{ metodo.duracao }}</span>
+            </div>
+            <p class="text-slate-600 text-sm mb-3">{{ metodo.descricao }}</p>
+            <div class="flex space-x-2">
+              <span class="text-xs bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded font-medium">{{ metodo.disciplina }}</span>
+              <span class="text-xs bg-amber-50 text-amber-700 px-2 py-0.5 rounded font-medium">{{ metodo.faixaEtaria }}</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <footer class="bg-slate-900 text-slate-400 py-6 text-center text-sm border-t border-slate-800">
+      <p>EduForge &copy; 2026 - Preparando os professores do amanhã.</p>
+    </footer>
+
+  </div>
+
+  <script>
+    const { createApp } = Vue;
+
+    createApp({
+      data() {
+        return {
+          abaAtual: 'simulador',
+          pontuacao: 0,
+          cenarioAtual: 0,
+          feedback: null,
+          filtroDisciplina: '',
+
+          // Dados dos Cenários Gamificados
+          cenarios: [
+            {
+              titulo: "Mediação de Conflito em Grupo",
+              descricao: "Durante uma atividade em grupo, dois alunos começam a discutir acaloradamente sobre quem fará a apresentação principal. A turma inteira para para olhar.",
+              opcoes: [
+                { 
+                  texto: "Interromper imediatamente a aula e enviar ambos para a diretoria.", 
+                  pontos: 0, 
+                  sucesso: false, 
+                  mensagem: "Ação muito reativa. Enviar para a diretoria sem ouvir as partes perde a oportunidade de ensinar mediação socioemocional." 
+                },
+                { 
+                  texto: "Aproximar-se, validar o entusiasmo de ambos e propor uma divisão onde um apresenta e o outro lidera as perguntas da plateia.", 
+                  pontos: 10, 
+                  sucesso: true, 
+                  mensagem: "Excelente! Você redirecionou o conflito em uma oportunidade de colaboração sem expor os alunos." 
+                },
+                { 
+                  texto: "Ignorar a discussão e esperar que eles resolvam o problema sozinhos.", 
+                  pontos: 2, 
+                  sucesso: false, 
+                  mensagem: "A omissão pode escalar a tensão e fazer os alunos sentirem falta de suporte do docente." 
+                }
+              ]
+            },
+            {
+              titulo: "Inclusão e Engajamento",
+              descricao: "Um aluno com diagnóstico de TDAH está visivelmente inquieto e desconectado da explicação teórica no quadro.",
+              opcoes: [
+                { 
+                  texto: "Pedir publicamente para ele sentar direito e prestar atenção.", 
+                  pontos: 0, 
+                  sucesso: false, 
+                  mensagem: "Expor o aluno publicamente pode gerar constrangimento e aumentar a ansiedade dele." 
+                },
+                { 
+                  texto: "Fazer uma pausa estratégica e convidar esse aluno para ser o ajudante na entrega dos materiais práticos.", 
+                  pontos: 10, 
+                  sucesso: true, 
+                  mensagem: "Perfeito! Você deu vazão ao movimento de forma útil e o reengajou na dinâmica da aula." 
+                }
+              ]
+            }
+          ],
+
+          // Dados da Rede de Mentoria
+          mentores: [
+            { id: 1, nome: "Profa. Maria Silva", especialidade: "Gestão de Sala e Metodologias Ativas", experiencia: "15 anos", bio: "Apaixonada por tornar as aulas do Ensino Fundamental II lugares dinâmicos e acolhedores." },
+            { id: 2, nome: "Prof. Carlos Eduardo", especialidade: "Educação Inclusiva & Neurodiversidade", experiencia: "10 anos", bio: "Especialista em adaptação curricular para alunos neurodivergentes no Ensino Médio." }
+          ],
+
+          // Dados da Biblioteca de Metodologias
+          metodologias: [
+            { id: 1, titulo: "Jigsaw (Quebra-Cabeça Cooperativo)", disciplina: "Geral", faixaEtaria: "Fundamental II / Médio", duracao: "50 min", descricao: "Os alunos viram especialistas em tópicos específicos e depois ensinam seus colegas em grupos mistos." },
+            { id: 2, titulo: "Rotação por Estações", disciplina: "Exatas", faixaEtaria: "Fundamental II", duracao: "90 min", descricao: "A sala é dividida em estações de aprendizagem, sendo pelo menos uma com recurso digital e outra prática." },
+            { id: 3, titulo: "Juri Simulado de Fatos Históricos", disciplina: "História", faixaEtaria: "Ensino Médio", duracao: "100 min", descricao: "Simulação de julgamentos históricos para desenvolver argumentação e pensamento crítico." }
+          ]
+        };
+      },
+      computed: {
+        metodologiasFiltradas() {
+          if (!this.filtroDisciplina) return this.metodologias;
+          return this.metodologias.filter(m => m.disciplina === this.filtroDisciplina);
+        }
+      },
+      methods: {
+        selecionarOpcao(opcao) {
+          this.pontuacao += opcao.pontos;
+          this.feedback = {
+            sucesso: opcao.sucesso,
+            mensagem: opcao.mensagem
+          };
+        },
+        proximoCenario() {
+          this.feedback = null;
+          if (this.cenarioAtual < this.cenarios.length - 1) {
+            this.cenarioAtual++;
+          } else {
+            this.cenarioAtual = 0;
+            this.pontuacao = 0;
+          }
+        },
+        solicitarMentoria(nomeMentor) {
+          alert(`Sua solicitação de mentoria foi enviada para ${nomeMentor}! Em breve você receberá um e-mail com a confirmação.`);
+        }
+      }
+    }).mount('#app');
+  </script>
+</body>
+</html>
